@@ -74,6 +74,15 @@ int open_path(const std::string& path, bool write, std::string* error) {
 	return fd;
 }
 
+int create_path(const std::string& path, std::string* error) {
+	int fd;
+	do {
+		fd = ::open(path.c_str(), O_RDWR | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+	} while (fd < 0 && errno == EINTR);
+	if (fd < 0 && error) *error = "cannot create " + path + ": " + std::strerror(errno);
+	return fd;
+}
+
 void close_fd(int fd) {
 	if (fd >= 0) ::close(fd);
 }
