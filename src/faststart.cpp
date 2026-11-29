@@ -12,8 +12,6 @@
 
 #include "fileio.h"
 
-#include <fcntl.h>
-#include <unistd.h>
 
 #include <algorithm>
 #include <cerrno>
@@ -309,13 +307,10 @@ bool mp4_copy_faststart(const std::string& src, const std::string& dst, Mp4FastS
 	const int s = detail::open_path(src, false, error);
 	if (s < 0) return false;
 	// The destination is created, or emptied, for writing.
-	int d;
-	do {
-		d = ::open(dst.c_str(), O_RDWR | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
-	} while (d < 0 && errno == EINTR);
+	const int d = detail::create_path(dst, error);
 	if (d < 0) {
 		detail::close_fd(s);
-		return fail(error, "cannot create " + dst + ": " + std::strerror(errno));
+		return false;
 	}
 	const bool ok = mp4_copy_faststart_fd(s, d, result, error);
 	detail::close_fd(s);

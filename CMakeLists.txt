@@ -28,7 +28,7 @@ endif()
 add_library(dxrmedia STATIC
     src/exif.cpp
     src/faststart.cpp
-    src/fileio.cpp
+    $<IF:$<PLATFORM_ID:Windows>,src/fileio_win.cpp,src/fileio.cpp>
     src/json.cpp
     src/stills.cpp
     src/tiff.cpp
@@ -51,7 +51,12 @@ if(DXRMEDIA_BUILD_TESTS)
     set(DXRMEDIA_STB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb)
     set(DXRMEDIA_TEST_OUT ${CMAKE_CURRENT_BINARY_DIR}/test-out)
     file(MAKE_DIRECTORY ${DXRMEDIA_TEST_OUT})
-    foreach(t xmp_test stills_test strip_test video_test fuzz_test faststart_test)
+    set(_dxrmedia_tests xmp_test stills_test strip_test fuzz_test)
+    if(NOT WIN32)
+        # These two drive POSIX descriptors / directories directly (the library itself is portable).
+        list(APPEND _dxrmedia_tests video_test faststart_test)
+    endif()
+    foreach(t ${_dxrmedia_tests})
         add_executable(${t} tests/${t}.cpp tests/test_util.cpp)
         target_link_libraries(${t} PRIVATE dxrmedia)
         target_include_directories(${t} PRIVATE ${DXRMEDIA_STB_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -62,8 +67,10 @@ if(DXRMEDIA_BUILD_TESTS)
     set_tests_properties(fuzz_test PROPERTIES TIMEOUT 120)
     # Real clips for the fast-start copy (read only; optional): -DDXRMEDIA_FASTSTART_CLIPS=<dir of *_sbs.mp4>
     set(DXRMEDIA_FASTSTART_CLIPS "" CACHE PATH "directory of real *_sbs.mp4 clips for faststart_test (optional)")
-    set_tests_properties(faststart_test PROPERTIES ENVIRONMENT "DXRMEDIA_FASTSTART_CLIPS=${DXRMEDIA_FASTSTART_CLIPS}"
-        TIMEOUT 300)
+    if(NOT WIN32)
+        set_tests_properties(faststart_test PROPERTIES ENVIRONMENT "DXRMEDIA_FASTSTART_CLIPS=${DXRMEDIA_FASTSTART_CLIPS}"
+            TIMEOUT 300)
+    endif()
     if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
         # stb_image_write uses sprintf and shifts negative ints (UB); not our code, test-only.
         set(_stb_opts -Wno-deprecated-declarations)
@@ -74,7 +81,7 @@ if(DXRMEDIA_BUILD_TESTS)
     endif()
     # Independent readers (exiftool, ffprobe, Python PIL) on the files the tests wrote.
     # Each check skips when its tool is missing; the script fails only on a real mismatch.
-    if(DXRMEDIA_BUILD_TOOLS)
+    if(DXRMEDIA_BUILD_TOOLS AND NOT WIN32)
         add_test(NAME third_party_readers
             COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/third_party_readers.sh
                     ${DXRMEDIA_TEST_OUT} $<TARGET_FILE:dxrmedia-info>)

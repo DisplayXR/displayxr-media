@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// Internal: positional I/O on a POSIX file descriptor (macOS, Linux, Android), with a
+// Internal: positional I/O on a file descriptor (POSIX: fileio.cpp; Windows: fileio_win.cpp), with a
 // test hook that makes the Nth modifying operation fail, to prove that every
 // intermediate state of an edit is a valid file.
 #pragma once
@@ -38,6 +38,8 @@ private:
 
 // Opens `path` (read-write when `write`), returns -1 and sets `error` on failure.
 int open_path(const std::string& path, bool write, std::string* error);
+// Creates (or truncates) `path` read-write; -1 and `error` on failure.
+int create_path(const std::string& path, std::string* error);
 void close_fd(int fd);
 
 }  // namespace detail

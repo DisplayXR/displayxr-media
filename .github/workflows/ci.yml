@@ -17,3 +17,12 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DDXRMEDIA_SANITIZE=ON
           cmake --build build -j
           ctest --test-dir build --output-on-failure
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build + test (MSVC; library, tools, portable tests)
+        run: |
+          cmake -S . -B build
+          cmake --build build --config Release
+          ctest --test-dir build -C Release --output-on-failure
