@@ -80,7 +80,8 @@ that folder, gets `_<n>` (n = 1, 2, ...) before the suffix, which stays last:
 ### 1.2 EXIF (image 0)
 
 `Make`, `Model` (from `Build.MANUFACTURER` / `Build.MODEL`), `Software`
-("DisplayXR Camera <version>"), `DateTimeOriginal` + `OffsetTimeOriginal`,
+("DXR Camera <version>"; files written before the rename say "DisplayXR Camera
+<version>", so a reader must not key on it), `DateTimeOriginal` + `OffsetTimeOriginal`,
 `Orientation` = 1, `ExposureTime`, `ISOSpeedRatings`, `FocalLength`,
 `FNumber`, `SubjectDistance` (m, when the lens reports focus), `PixelXDimension`
 / `PixelYDimension` (the stored image: one eye for this still, both eyes for the

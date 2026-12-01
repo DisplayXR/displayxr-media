@@ -170,7 +170,7 @@ Test inputs are made with `third_party/stb` (test-only).
 
 ## Origin and use
 
-Extracted from DisplayXR Camera (where it lived as `libs/dxrmedia`) so every reader of
+Extracted from DXR Camera, the DisplayXR camera app (where it lived as `libs/dxrmedia`) so every reader of
 the format uses one implementation: the camera writes with it, the DisplayXR Media
 Player reads and makes the Gallery upload copy with it. Consume it pinned to a tag:
 

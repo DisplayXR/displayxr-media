@@ -38,7 +38,7 @@ inline dxrmedia::StillMeta full_meta() {
 	dxrmedia::StillMeta m;
 	m.exif.make = "ACME";
 	m.exif.model = "StereoPad 2";
-	m.exif.software = "DisplayXR Camera 0.1.0";
+	m.exif.software = "DXR Camera 0.1.0";
 	m.exif.dateTimeOriginal = "2026:11:24 10:11:12";
 	m.exif.offsetTimeOriginal = "+01:00";
 	m.exif.exposureTimeS = 1.0 / 120.0;
