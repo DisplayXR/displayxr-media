@@ -32,6 +32,7 @@ enum : uint16_t {
 	kFlashpixVersion = 0xA000,
 	kColorSpace = 0xA001,
 	kPixelX = 0xA002,
+	kFocalLength35mm = 0xA405,
 	kPixelY = 0xA003,
 };
 
@@ -82,6 +83,8 @@ std::vector<uint8_t> exif_build(const ExifMeta& m, const std::string& facing) {
 	ex.u16(kColorSpace, 1);
 	if (m.pixelXDimension) ex.u32(kPixelX, *m.pixelXDimension);
 	if (m.pixelYDimension) ex.u32(kPixelY, *m.pixelYDimension);
+	if (m.focalLength35mm && *m.focalLength35mm > 0)
+		ex.u16(kFocalLength35mm, (uint16_t)(*m.focalLength35mm > 65535 ? 65535 : *m.focalLength35mm));
 
 	std::vector<uint8_t> out = {'M', 'M', 0, 42, 0, 0, 0, 8};
 	size_t patchAt = 0;
@@ -128,6 +131,7 @@ bool exif_parse(const uint8_t* p, size_t n, ExifMeta& out) {
 			}
 			if (const auto* f = R::find(fe, kPixelX); f && r.asU32(*f, u)) m.pixelXDimension = u;
 			if (const auto* f = R::find(fe, kPixelY); f && r.asU32(*f, u)) m.pixelYDimension = u;
+			if (const auto* f = R::find(fe, kFocalLength35mm); f && r.asU32(*f, u) && u > 0) m.focalLength35mm = u;
 		}
 	}
 	out = m;
