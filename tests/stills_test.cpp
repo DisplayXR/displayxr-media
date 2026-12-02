@@ -6,6 +6,7 @@
 #include "test_meta.h"
 
 #define STB_IMAGE_IMPLEMENTATION
+#include <cmath>
 #include <stb_image.h>
 
 #include <algorithm>
@@ -238,6 +239,27 @@ void minimal_pair() {
 		CHECK(read_still(Bytes(g)).meta.exif.pixelXDimension == (uint32_t)W);
 	}
 	CHECK(r.meta.exif.userComment.empty());
+	CHECK(!r.meta.exif.focalLength35mm);  // no dxr:FocalFrac: nothing to derive it from
+	{
+		// FocalLengthIn35mmFilm: derived from the rectified view (FocalFrac x eye size),
+		// diagonal convention; a value the caller states wins.
+		StillMeta fm;
+		fm.stereo.focalFrac = 0.75;  // fx = 0.75 * eye width
+		std::vector<uint8_t> g;
+		CHECK(write_still(in, fm, g));
+		const double fx = 0.75 * W, diag = std::sqrt((double)W * W + (double)H * H);
+		const auto got = read_still(Bytes(g)).meta.exif.focalLength35mm;
+		CHECK(got && *got == (uint32_t)std::lround(fx * 43.2666 / diag));
+		// A caller eye size that disagrees with the stored image (a crop) does not move it:
+		// the stored frame is what the viewer sees.
+		fm.stereo.eyeWidth = 2 * W;
+		fm.stereo.eyeHeight = 3 * H;
+		CHECK(write_still(in, fm, g));
+		CHECK(read_still(Bytes(g)).meta.exif.focalLength35mm == got);
+		fm.exif.focalLength35mm = 50;
+		CHECK(write_still(in, fm, g));
+		CHECK(read_still(Bytes(g)).meta.exif.focalLength35mm == 50u);
+	}
 	CHECK(!r.meta.stereo.disparityMapEye.size());
 
 	// Bad input.

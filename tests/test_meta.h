@@ -153,6 +153,7 @@ inline void check_exif_equal(const dxrmedia::ExifMeta& w, const dxrmedia::ExifMe
 	CHECK(r.subjectDistanceM && near_rel(*w.subjectDistanceM, *r.subjectDistanceM));
 	CHECK(w.pixelXDimension == r.pixelXDimension);
 	CHECK(w.pixelYDimension == r.pixelYDimension);
+	if (w.focalLength35mm) CHECK(w.focalLength35mm == r.focalLength35mm);  // else derived by the writer
 	CHECK(r.orientation && *r.orientation == 1);
 }
 

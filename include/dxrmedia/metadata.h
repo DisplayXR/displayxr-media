@@ -34,6 +34,10 @@ struct ExifMeta {
 	std::optional<double> exposureTimeS;    // seconds
 	std::optional<uint32_t> iso;            // ISOSpeedRatings (SHORT, clamped to 65535)
 	std::optional<double> focalLengthMm;
+	// FocalLengthIn35mmFilm (0xA405): the rectified view's 35 mm-equivalent focal length
+	// (diagonal convention, 43.27 mm), so generic tools show a sensible field of view.
+	// Empty on write = derived from dxr:FocalFrac and one eye's size when both are known.
+	std::optional<uint32_t> focalLength35mm;
 	std::optional<double> fNumber;
 	std::optional<double> subjectDistanceM; // metres; only when the lens reports focus
 	std::optional<uint32_t> pixelXDimension;

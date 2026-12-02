@@ -252,6 +252,16 @@ void fillSizes(int storedW, int storedH, int eyeW, int eyeH, ExifMeta& exif, Ste
 	exif.pixelYDimension = (uint32_t)storedH;
 	if (!stereo.eyeWidth) stereo.eyeWidth = eyeW;
 	if (!stereo.eyeHeight) stereo.eyeHeight = eyeH;
+	// FocalLengthIn35mmFilm from the RECTIFIED view (one eye), not the lens: the field of
+	// view a viewer of this picture sees. Diagonal convention: f35 = f_px * 43.27 / diag_px.
+	// The eye size is the STORED one (the frame header), not the caller's: a cropped save
+	// (16:10 from 4:3) changes the diagonal, and FocalFrac is relative to the saved eye width.
+	if (!exif.focalLength35mm && stereo.focalFrac && std::isfinite(*stereo.focalFrac) && *stereo.focalFrac > 0 &&
+	    eyeW > 0 && eyeH > 0) {
+		const double w = eyeW, h = eyeH;
+		const double f35 = *stereo.focalFrac * w * 43.2666 / std::sqrt(w * w + h * h);
+		if (f35 >= 1.0 && f35 < 65535.0) exif.focalLength35mm = (uint32_t)std::lround(f35);
+	}
 }
 
 bool buildHeaderSegments(const ExifMeta& exifMeta, const StereoMeta& stereo, std::vector<uint8_t>& o,
