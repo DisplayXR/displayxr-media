@@ -85,7 +85,7 @@ that folder, gets `_<n>` (n = 1, 2, ...) before the suffix, which stays last:
 `Orientation` = 1, `ExposureTime`, `ISOSpeedRatings`, `FocalLength`,
 `FNumber`, `SubjectDistance` (m, when the lens reports focus),
 `FocalLengthIn35mmFilm` (the RECTIFIED view's 35 mm-equivalent focal length, diagonal
-convention: `round(dxr:FocalFrac × EyeWidth × 43.27 / √(EyeWidth² + EyeHeight²))`, so
+convention: `round(dxr:FocalFrac × W × 43.27 / √(W² + H²))` with W × H the stored eye size (the frame header, so a cropped save is right), so
 generic tools show the picture's real field of view; absent in files written before
 displayxr-media v1.2.0), `PixelXDimension`
 / `PixelYDimension` (the stored image: one eye for this still, both eyes for the
